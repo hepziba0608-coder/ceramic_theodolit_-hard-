@@ -36,6 +36,13 @@ export class KilnChamber {
       { x: 110, y: 220, radius: 16, activated: false },
     ];
 
+    // Glowing thermal cracks (hazard obstacles)
+    this.thermalCracks = [
+      { x: 315, y: 422, width: 34, height: 10 },
+      { x: 505, y: 372, width: 36, height: 10 },
+      { x: 445, y: 252, width: 38, height: 10 },
+    ];
+
     this.sparks = Array.from({ length: 18 }, () => this.createSpark());
   }
 
@@ -70,6 +77,18 @@ export class KilnChamber {
         }
       }
     }
+  }
+
+  checkPlayerHazards(player) {
+    for (const c of this.thermalCracks) {
+      const overlap =
+        player.x < c.x + c.width &&
+        player.x + player.width > c.x &&
+        player.y < c.y + c.height &&
+        player.y + player.height > c.y;
+      if (overlap) return true;
+    }
+    return false;
   }
 
   pointToSegmentDist(px, py, seg) {
@@ -182,6 +201,28 @@ export class KilnChamber {
       ctx.beginPath();
       ctx.arc(t.x, t.y, 5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Glowing thermal cracks (obstacles)
+    for (const c of this.thermalCracks) {
+      ctx.save();
+      const pulse = 0.75 + Math.sin(this.time * 8) * 0.25;
+
+      ctx.fillStyle = `rgba(255, 69, 30, ${0.45 * pulse})`;
+      ctx.fillRect(c.x - 3, c.y - 3, c.width + 6, c.height + 6);
+
+      ctx.fillStyle = '#ff451e';
+      ctx.fillRect(c.x, c.y, c.width, c.height);
+
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x + 2, c.y + c.height / 2);
+      ctx.lineTo(c.x + c.width * 0.35, c.y + 2);
+      ctx.lineTo(c.x + c.width * 0.65, c.y + c.height - 2);
+      ctx.lineTo(c.x + c.width - 2, c.y + c.height / 2);
+      ctx.stroke();
       ctx.restore();
     }
   }

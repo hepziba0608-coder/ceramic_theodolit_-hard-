@@ -93,6 +93,9 @@ export class Game {
         this.chamber.reflectiveSurfaces
       );
       this.chamber.checkLaserTargets(this.laser.segments);
+      if (this.chamber.checkPlayerHazards(this.player)) {
+        this.player.respawn();
+      }
     }
   }
 
