@@ -5,6 +5,7 @@ import { Player } from './player.js';
 import { CeramicTheodolite } from './theodolite.js';
 import { LaserBeam } from './laser.js';
 import { DriftingFog } from './fog.js';
+import { AudioManager } from './audio.js';
 
 export class Game {
   constructor(canvas) {
@@ -26,6 +27,9 @@ export class Game {
     this.theodolite = new CeramicTheodolite(this.canvas);
     this.laser = new LaserBeam(this.canvas);
     this.fog = new DriftingFog(this.canvas);
+    this.audio = new AudioManager();
+    this.prevActiveTargets = 0;
+    this.wasSolved = false;
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -42,6 +46,7 @@ export class Game {
     if (action === 'play') {
       this.state = 'PLAYING';
       this.menu.destroy();
+      this.audio.startMusic();
     } else if (action === 'settings') {
       this.state = 'SETTINGS';
     } else if (action === 'exit') {
@@ -99,10 +104,24 @@ export class Game {
         this.chamber.reflectiveSurfaces
       );
       this.chamber.checkLaserTargets(this.laser.segments);
+      const activeCount = this.chamber.targets.filter((t) => t.activated).length;
+      if (activeCount > this.prevActiveTargets) {
+        this.audio.playTargetActivate();
+      }
+      this.prevActiveTargets = activeCount;
+
+      const solved = this.chamber.isPuzzleSolved();
+      if (solved && !this.wasSolved) {
+        this.audio.playLevelComplete();
+      }
+      this.wasSolved = solved;
+
       if (this.chamber.checkPlayerHazards(this.player)) {
+        this.audio.playHazard();
         this.player.respawn();
       }
       if (this.chamber.isTimeUp()) {
+        this.audio.playHazard();
         this.chamber.loadPuzzle(this.chamber.puzzleIndex);
         this.player.respawn();
       }
@@ -153,7 +172,7 @@ export class Game {
       ctx.font = '14px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(
-        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}${timerText}`,
+        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}${timerText} | Audio: ${this.audio.muted ? 'OFF' : 'ON'} (M)`,
         canvas.width - 16,
         24
       );
