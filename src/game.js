@@ -3,6 +3,7 @@ import { KilnMenu } from './menu.js';
 import { KilnChamber } from './environment.js';
 import { Player } from './player.js';
 import { CeramicTheodolite } from './theodolite.js';
+import { LaserBeam } from './laser.js';
 
 export class Game {
   constructor(canvas) {
@@ -22,6 +23,7 @@ export class Game {
     this.chamber = new KilnChamber(this.canvas);
     this.player = new Player(80, 420, this.canvas);
     this.theodolite = new CeramicTheodolite(this.canvas);
+    this.laser = new LaserBeam(this.canvas);
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -84,6 +86,7 @@ export class Game {
       this.chamber.update(deltaTime);
       this.player.update(deltaTime, this.chamber.platforms);
       this.theodolite.update(deltaTime, this.player);
+      this.laser.update(deltaTime, this.theodolite, this.chamber.platforms);
     }
   }
 
@@ -112,6 +115,7 @@ export class Game {
       ctx.fillText('Kiln Cooled Down — Thanks for Playing!', canvas.width / 2, canvas.height / 2);
     } else {
       this.chamber.render(ctx);
+      this.laser.render(ctx);
       this.player.render(ctx);
       this.theodolite.render(ctx);
 
