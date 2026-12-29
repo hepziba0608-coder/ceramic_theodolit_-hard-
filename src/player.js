@@ -102,6 +102,8 @@ export class Player {
           this.y = p.y - this.height;
           this.vy = 0;
           this.onGround = true;
+          if (p.dx) this.x += p.dx;
+          if (p.dy) this.y += p.dy;
           break;
         }
       }

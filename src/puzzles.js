@@ -27,6 +27,12 @@ export const PUZZLES = [
       { x: 315, y: 422, width: 34, height: 10 },
       { x: 505, y: 372, width: 36, height: 10 },
     ],
+    movingPlatforms: [
+      { x: 260, y: 200, width: 110, height: 18, type: 'glazed', startX: 260, startY: 200, rangeX: 120, rangeY: 0, speed: 1.4 },
+    ],
+    movingObstacles: [
+      { x: 370, y: 320, width: 26, height: 26, startX: 370, startY: 320, rangeX: 0, rangeY: 55, speed: 2.2 },
+    ],
   },
   {
     name: 'Chamber 02: Mirror Vault',
@@ -52,6 +58,12 @@ export const PUZZLES = [
     thermalCracks: [
       { x: 300, y: 402, width: 36, height: 10 },
       { x: 515, y: 332, width: 36, height: 10 },
+    ],
+    movingPlatforms: [
+      { x: 180, y: 290, width: 115, height: 18, type: 'glazed', startX: 180, startY: 290, rangeX: 0, rangeY: 60, speed: 1.6 },
+    ],
+    movingObstacles: [
+      { x: 480, y: 250, width: 28, height: 28, startX: 480, startY: 250, rangeX: 80, rangeY: 0, speed: 2.0 },
     ],
   },
   {
@@ -79,6 +91,12 @@ export const PUZZLES = [
     thermalCracks: [
       { x: 290, y: 432, width: 34, height: 10 },
       { x: 480, y: 382, width: 34, height: 10 },
+    ],
+    movingPlatforms: [
+      { x: 310, y: 320, width: 110, height: 18, type: 'stoneware', startX: 310, startY: 320, rangeX: 110, rangeY: 0, speed: 1.8 },
+    ],
+    movingObstacles: [
+      { x: 560, y: 260, width: 26, height: 26, startX: 560, startY: 260, rangeX: 0, rangeY: 70, speed: 2.4 },
     ],
   },
 ];

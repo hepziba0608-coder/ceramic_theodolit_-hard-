@@ -20,6 +20,12 @@ export class KilnChamber {
     this.reflectiveSurfaces = p.reflectiveSurfaces;
     this.targets = p.targets.map((t) => ({ ...t, activated: false }));
     this.thermalCracks = p.thermalCracks;
+    this.movingPlatforms = (p.movingPlatforms || []).map((mp) => ({ ...mp, dx: 0, dy: 0 }));
+    this.movingObstacles = (p.movingObstacles || []).map((mo) => ({ ...mo }));
+  }
+
+  getAllPlatforms() {
+    return [...this.platforms, ...this.movingPlatforms];
   }
 
   isPuzzleSolved() {
@@ -42,6 +48,21 @@ export class KilnChamber {
 
   update(deltaTime) {
     this.time += deltaTime;
+
+    for (const mp of this.movingPlatforms) {
+      const prevX = mp.x;
+      const prevY = mp.y;
+      mp.x = mp.startX + Math.sin(this.time * mp.speed) * mp.rangeX;
+      mp.y = mp.startY + Math.sin(this.time * mp.speed) * mp.rangeY;
+      mp.dx = mp.x - prevX;
+      mp.dy = mp.y - prevY;
+    }
+
+    for (const mo of this.movingObstacles) {
+      mo.x = mo.startX + Math.sin(this.time * mo.speed) * mo.rangeX;
+      mo.y = mo.startY + Math.sin(this.time * mo.speed) * mo.rangeY;
+    }
+
     for (const spark of this.sparks) {
       spark.y -= spark.speedY * deltaTime;
       spark.alpha -= 0.18 * deltaTime;
@@ -64,7 +85,8 @@ export class KilnChamber {
   }
 
   checkPlayerHazards(player) {
-    for (const c of this.thermalCracks) {
+    const hazards = [...this.thermalCracks, ...this.movingObstacles];
+    for (const c of hazards) {
       const overlap =
         player.x < c.x + c.width &&
         player.x + player.width > c.x &&
@@ -124,8 +146,8 @@ export class KilnChamber {
       ctx.fill();
     }
 
-    // Ceramic platforms
-    for (const p of this.platforms) {
+    // Ceramic platforms (static + moving)
+    for (const p of this.getAllPlatforms()) {
       const isGlazed = p.type === 'glazed';
       ctx.fillStyle = isGlazed ? '#c96a42' : '#8f472e';
       ctx.strokeStyle = isGlazed ? theme.emberCore : theme.charcoalBorder;
@@ -206,6 +228,19 @@ export class KilnChamber {
       ctx.lineTo(c.x + c.width * 0.35, c.y + 2);
       ctx.lineTo(c.x + c.width * 0.65, c.y + c.height - 2);
       ctx.lineTo(c.x + c.width - 2, c.y + c.height / 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Moving chamber obstacles (glowing ember blocks)
+    for (const mo of this.movingObstacles) {
+      ctx.save();
+      ctx.fillStyle = '#d9381e';
+      ctx.strokeStyle = theme.emberCore;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(mo.x, mo.y, mo.width, mo.height, 4);
+      ctx.fill();
       ctx.stroke();
       ctx.restore();
     }

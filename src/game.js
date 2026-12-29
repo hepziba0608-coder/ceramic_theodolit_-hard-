@@ -88,13 +88,14 @@ export class Game {
     if (this.state === 'MENU') {
       this.menu.update(deltaTime);
     } else if (this.state === 'PLAYING') {
+      const allPlatforms = this.chamber.getAllPlatforms();
       this.chamber.update(deltaTime);
-      this.player.update(deltaTime, this.chamber.platforms);
+      this.player.update(deltaTime, allPlatforms);
       this.theodolite.update(deltaTime, this.player);
       this.laser.update(
         deltaTime,
         this.theodolite,
-        this.chamber.platforms,
+        allPlatforms,
         this.chamber.reflectiveSurfaces
       );
       this.chamber.checkLaserTargets(this.laser.segments);
