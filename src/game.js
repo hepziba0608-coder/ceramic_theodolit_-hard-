@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { KilnMenu } from './menu.js';
 
 export class Game {
   constructor(canvas) {
@@ -7,13 +8,32 @@ export class Game {
     this.canvas.width = CONFIG.canvas.width;
     this.canvas.height = CONFIG.canvas.height;
 
+    this.state = 'MENU'; // MENU | PLAYING | SETTINGS | EXIT
     this.isRunning = false;
     this.lastTime = 0;
     this.fps = 0;
     this.frameCount = 0;
     this.fpsTimer = 0;
 
+    this.menu = new KilnMenu(this.canvas, (action) => this.handleMenuAction(action));
     this.loop = this.loop.bind(this);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.state === 'SETTINGS') {
+        this.state = 'MENU';
+      }
+    });
+  }
+
+  handleMenuAction(action) {
+    if (action === 'play') {
+      this.state = 'PLAYING';
+      this.menu.destroy();
+    } else if (action === 'settings') {
+      this.state = 'SETTINGS';
+    } else if (action === 'exit') {
+      this.state = 'EXIT';
+    }
   }
 
   start() {
@@ -51,19 +71,44 @@ export class Game {
     }
   }
 
-  update(_deltaTime) {
-    // Phase 01: Base game loop ready for entities and systems
+  update(deltaTime) {
+    if (this.state === 'MENU') {
+      this.menu.update(deltaTime);
+    }
   }
 
   render() {
     const { ctx, canvas } = this;
-    ctx.fillStyle = CONFIG.canvas.backgroundColor;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = '#e0e0f0';
-    ctx.font = '20px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${CONFIG.title} - Phase 01 Ready`, canvas.width / 2, canvas.height / 2);
+    if (this.state === 'MENU') {
+      this.menu.render(ctx);
+    } else if (this.state === 'SETTINGS') {
+      this.menu.render(ctx);
+      ctx.fillStyle = 'rgba(16, 8, 6, 0.82)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = CONFIG.theme.clayText;
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Settings', canvas.width / 2, canvas.height / 2 - 20);
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillStyle = CONFIG.theme.emberCore;
+      ctx.fillText('Click anywhere or press Esc to return', canvas.width / 2, canvas.height / 2 + 24);
+    } else if (this.state === 'EXIT') {
+      ctx.fillStyle = CONFIG.theme.kilnBgTop;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = CONFIG.theme.clayText;
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Kiln Cooled Down — Thanks for Playing!', canvas.width / 2, canvas.height / 2);
+    } else {
+      ctx.fillStyle = CONFIG.canvas.backgroundColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#e0e0f0';
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${CONFIG.title} - Game Started`, canvas.width / 2, canvas.height / 2);
+    }
 
     if (CONFIG.debug.showFps) {
       ctx.fillStyle = '#88e0a0';
