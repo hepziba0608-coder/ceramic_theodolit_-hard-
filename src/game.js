@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { KilnMenu } from './menu.js';
 import { KilnChamber } from './environment.js';
 import { Player } from './player.js';
+import { CeramicTheodolite } from './theodolite.js';
 
 export class Game {
   constructor(canvas) {
@@ -20,6 +21,7 @@ export class Game {
     this.menu = new KilnMenu(this.canvas, (action) => this.handleMenuAction(action));
     this.chamber = new KilnChamber(this.canvas);
     this.player = new Player(80, 420, this.canvas);
+    this.theodolite = new CeramicTheodolite(this.canvas);
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -81,6 +83,7 @@ export class Game {
     } else if (this.state === 'PLAYING') {
       this.chamber.update(deltaTime);
       this.player.update(deltaTime, this.chamber.platforms);
+      this.theodolite.update(deltaTime, this.player);
     }
   }
 
@@ -110,11 +113,16 @@ export class Game {
     } else {
       this.chamber.render(ctx);
       this.player.render(ctx);
+      this.theodolite.render(ctx);
 
       ctx.fillStyle = CONFIG.theme.clayText;
       ctx.font = '14px system-ui, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('Chamber 01: Kiln Hearth', canvas.width - 16, 24);
+      ctx.fillText(
+        `Chamber 01: Kiln Hearth | Aim: ${this.theodolite.getAngleDegrees()}°`,
+        canvas.width - 16,
+        24
+      );
     }
 
     if (CONFIG.debug.showFps) {
