@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { KilnMenu } from './menu.js';
+import { KilnChamber } from './environment.js';
 
 export class Game {
   constructor(canvas) {
@@ -16,6 +17,7 @@ export class Game {
     this.fpsTimer = 0;
 
     this.menu = new KilnMenu(this.canvas, (action) => this.handleMenuAction(action));
+    this.chamber = new KilnChamber(this.canvas);
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -74,6 +76,8 @@ export class Game {
   update(deltaTime) {
     if (this.state === 'MENU') {
       this.menu.update(deltaTime);
+    } else if (this.state === 'PLAYING') {
+      this.chamber.update(deltaTime);
     }
   }
 
@@ -101,13 +105,12 @@ export class Game {
       ctx.textAlign = 'center';
       ctx.fillText('Kiln Cooled Down — Thanks for Playing!', canvas.width / 2, canvas.height / 2);
     } else {
-      ctx.fillStyle = CONFIG.canvas.backgroundColor;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      this.chamber.render(ctx);
 
-      ctx.fillStyle = '#e0e0f0';
-      ctx.font = '20px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${CONFIG.title} - Game Started`, canvas.width / 2, canvas.height / 2);
+      ctx.fillStyle = CONFIG.theme.clayText;
+      ctx.font = '14px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Chamber 01: Kiln Hearth', canvas.width - 16, 24);
     }
 
     if (CONFIG.debug.showFps) {
