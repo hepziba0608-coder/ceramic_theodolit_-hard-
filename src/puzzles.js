@@ -1,6 +1,6 @@
 export const PUZZLES = [
   {
-    name: 'Chamber 01: Kiln Hearth',
+    name: 'Level 1: Kiln Hearth',
     platforms: [
       { x: 40, y: 480, width: 170, height: 24, type: 'stoneware' },
       { x: 265, y: 430, width: 130, height: 22, type: 'glazed' },
@@ -17,7 +17,6 @@ export const PUZZLES = [
     reflectiveSurfaces: [
       { x1: 220, y1: 160, x2: 290, y2: 110 },
       { x1: 580, y1: 130, x2: 650, y2: 190 },
-      { x1: 680, y1: 310, x2: 730, y2: 380 },
     ],
     targets: [
       { x: 470, y: 120, radius: 16, activated: false },
@@ -25,17 +24,14 @@ export const PUZZLES = [
     ],
     thermalCracks: [
       { x: 315, y: 422, width: 34, height: 10 },
-      { x: 505, y: 372, width: 36, height: 10 },
     ],
     movingPlatforms: [
-      { x: 260, y: 200, width: 110, height: 18, type: 'glazed', startX: 260, startY: 200, rangeX: 120, rangeY: 0, speed: 1.4 },
+      { x: 260, y: 200, width: 115, height: 18, type: 'glazed', startX: 260, startY: 200, rangeX: 90, rangeY: 0, speed: 1.1 },
     ],
-    movingObstacles: [
-      { x: 370, y: 320, width: 26, height: 26, startX: 370, startY: 320, rangeX: 0, rangeY: 55, speed: 2.2 },
-    ],
+    movingObstacles: [],
   },
   {
-    name: 'Chamber 02: Mirror Vault',
+    name: 'Level 2: Mirror Vault',
     platforms: [
       { x: 40, y: 480, width: 160, height: 24, type: 'stoneware' },
       { x: 255, y: 410, width: 140, height: 22, type: 'glazed' },
@@ -67,7 +63,7 @@ export const PUZZLES = [
     ],
   },
   {
-    name: 'Chamber 03: Ember Prism',
+    name: 'Level 3: Ember Prism',
     platforms: [
       { x: 40, y: 480, width: 150, height: 24, type: 'stoneware' },
       { x: 245, y: 440, width: 130, height: 22, type: 'glazed' },
@@ -87,16 +83,19 @@ export const PUZZLES = [
     targets: [
       { x: 120, y: 280, radius: 16, activated: false },
       { x: 680, y: 180, radius: 16, activated: false },
+      { x: 420, y: 180, radius: 16, activated: false },
     ],
     thermalCracks: [
       { x: 290, y: 432, width: 34, height: 10 },
       { x: 480, y: 382, width: 34, height: 10 },
+      { x: 660, y: 322, width: 34, height: 10 },
     ],
     movingPlatforms: [
-      { x: 310, y: 320, width: 110, height: 18, type: 'stoneware', startX: 310, startY: 320, rangeX: 110, rangeY: 0, speed: 1.8 },
+      { x: 310, y: 320, width: 110, height: 18, type: 'stoneware', startX: 310, startY: 320, rangeX: 110, rangeY: 0, speed: 1.9 },
     ],
     movingObstacles: [
-      { x: 560, y: 260, width: 26, height: 26, startX: 560, startY: 260, rangeX: 0, rangeY: 70, speed: 2.4 },
+      { x: 560, y: 260, width: 26, height: 26, startX: 560, startY: 260, rangeX: 0, rangeY: 70, speed: 2.6 },
+      { x: 220, y: 250, width: 24, height: 24, startX: 220, startY: 250, rangeX: 60, rangeY: 0, speed: 2.2 },
     ],
   },
 ];

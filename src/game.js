@@ -148,10 +148,15 @@ export class Game {
       );
 
       if (this.chamber.isPuzzleSolved()) {
+        const isFinal = this.chamber.puzzleIndex === 2;
         ctx.fillStyle = '#50fa96';
         ctx.font = 'bold 20px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Puzzle Solved! Press N for Next Chamber', canvas.width / 2, 48);
+        ctx.fillText(
+          isFinal ? 'All 3 Kiln Levels Complete! Press N to Replay' : 'Level Complete! Press N for Next Level',
+          canvas.width / 2,
+          48
+        );
       }
     }
 
