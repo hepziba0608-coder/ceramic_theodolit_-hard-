@@ -22,6 +22,12 @@ export class KilnChamber {
     this.thermalCracks = p.thermalCracks;
     this.movingPlatforms = (p.movingPlatforms || []).map((mp) => ({ ...mp, dx: 0, dy: 0 }));
     this.movingObstacles = (p.movingObstacles || []).map((mo) => ({ ...mo }));
+    this.timeLimit = p.timeLimit || null;
+    this.timeRemaining = this.timeLimit;
+  }
+
+  isTimeUp() {
+    return this.timeRemaining !== null && this.timeRemaining <= 0 && !this.isPuzzleSolved();
   }
 
   getAllPlatforms() {
@@ -48,6 +54,10 @@ export class KilnChamber {
 
   update(deltaTime) {
     this.time += deltaTime;
+
+    if (this.timeRemaining !== null && !this.isPuzzleSolved()) {
+      this.timeRemaining = Math.max(0, this.timeRemaining - deltaTime);
+    }
 
     for (const mp of this.movingPlatforms) {
       const prevX = mp.x;

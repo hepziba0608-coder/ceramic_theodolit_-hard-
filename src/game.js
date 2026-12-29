@@ -102,6 +102,10 @@ export class Game {
       if (this.chamber.checkPlayerHazards(this.player)) {
         this.player.respawn();
       }
+      if (this.chamber.isTimeUp()) {
+        this.chamber.loadPuzzle(this.chamber.puzzleIndex);
+        this.player.respawn();
+      }
       this.fog.update(deltaTime);
     }
   }
@@ -138,11 +142,18 @@ export class Game {
 
       const activeTargets = this.chamber.targets.filter((t) => t.activated).length;
       const totalTargets = this.chamber.targets.length;
-      ctx.fillStyle = CONFIG.theme.clayText;
+      const timerText =
+        this.chamber.timeRemaining !== null
+          ? ` | Time: ${Math.ceil(this.chamber.timeRemaining)}s`
+          : '';
+      ctx.fillStyle =
+        this.chamber.timeRemaining !== null && this.chamber.timeRemaining <= 10
+          ? '#ff6b6b'
+          : CONFIG.theme.clayText;
       ctx.font = '14px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(
-        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}`,
+        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}${timerText}`,
         canvas.width - 16,
         24
       );

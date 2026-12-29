@@ -1,6 +1,7 @@
 export const PUZZLES = [
   {
     name: 'Level 1: Kiln Hearth',
+    timeLimit: null,
     platforms: [
       { x: 40, y: 480, width: 170, height: 24, type: 'stoneware' },
       { x: 265, y: 430, width: 130, height: 22, type: 'glazed' },
@@ -32,6 +33,7 @@ export const PUZZLES = [
   },
   {
     name: 'Level 2: Mirror Vault',
+    timeLimit: 45,
     platforms: [
       { x: 40, y: 480, width: 160, height: 24, type: 'stoneware' },
       { x: 255, y: 410, width: 140, height: 22, type: 'glazed' },
@@ -64,6 +66,7 @@ export const PUZZLES = [
   },
   {
     name: 'Level 3: Ember Prism',
+    timeLimit: 60,
     platforms: [
       { x: 40, y: 480, width: 150, height: 24, type: 'stoneware' },
       { x: 245, y: 440, width: 130, height: 22, type: 'glazed' },
