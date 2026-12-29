@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #12121a;
+  color: #f0f0f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.game-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+#gameCanvas {
+  border: 2px solid #2e2e42;
+  border-radius: 6px;
+  background-color: #1b1b28;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
