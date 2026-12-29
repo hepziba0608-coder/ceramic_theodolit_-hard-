@@ -1,49 +1,33 @@
 import { CONFIG } from './config.js';
+import { PUZZLES } from './puzzles.js';
 
 export class KilnChamber {
   constructor(canvas) {
     this.canvas = canvas;
     this.time = 0;
-
-    // Ceramic platforms arranged across the kiln chamber with traversal gaps
-    this.platforms = [
-      { x: 40, y: 480, width: 170, height: 24, type: 'stoneware' },
-      { x: 265, y: 430, width: 130, height: 22, type: 'glazed' },
-      { x: 455, y: 380, width: 140, height: 22, type: 'stoneware' },
-      { x: 645, y: 450, width: 115, height: 24, type: 'glazed' },
-      { x: 160, y: 310, width: 150, height: 20, type: 'glazed' },
-      { x: 390, y: 260, width: 160, height: 20, type: 'stoneware' },
-    ];
-
-    // Gaps between lower-level platforms (hazard/ash pits)
-    this.gaps = [
-      { x: 210, width: 55 },
-      { x: 395, width: 60 },
-      { x: 595, width: 50 },
-    ];
-
-    // Reflective glazed-ceramic mirror surfaces for redirecting laser beams
-    this.reflectiveSurfaces = [
-      { x1: 220, y1: 160, x2: 290, y2: 110 },
-      { x1: 580, y1: 130, x2: 650, y2: 190 },
-      { x1: 680, y1: 310, x2: 730, y2: 380 },
-    ];
-
-    // Glowing ceramic targets activated when laser beams reach them
-    this.targets = [
-      { x: 470, y: 120, radius: 16, activated: false },
-      { x: 700, y: 230, radius: 16, activated: false },
-      { x: 110, y: 220, radius: 16, activated: false },
-    ];
-
-    // Glowing thermal cracks (hazard obstacles)
-    this.thermalCracks = [
-      { x: 315, y: 422, width: 34, height: 10 },
-      { x: 505, y: 372, width: 36, height: 10 },
-      { x: 445, y: 252, width: 38, height: 10 },
-    ];
+    this.puzzleIndex = 0;
+    this.loadPuzzle(0);
 
     this.sparks = Array.from({ length: 18 }, () => this.createSpark());
+  }
+
+  loadPuzzle(index) {
+    this.puzzleIndex = index % PUZZLES.length;
+    const p = PUZZLES[this.puzzleIndex];
+    this.name = p.name;
+    this.platforms = p.platforms;
+    this.gaps = p.gaps;
+    this.reflectiveSurfaces = p.reflectiveSurfaces;
+    this.targets = p.targets.map((t) => ({ ...t, activated: false }));
+    this.thermalCracks = p.thermalCracks;
+  }
+
+  isPuzzleSolved() {
+    return this.targets.length > 0 && this.targets.every((t) => t.activated);
+  }
+
+  nextPuzzle() {
+    this.loadPuzzle(this.puzzleIndex + 1);
   }
 
   createSpark() {

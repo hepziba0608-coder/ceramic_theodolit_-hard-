@@ -31,6 +31,9 @@ export class Game {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.state === 'SETTINGS') {
         this.state = 'MENU';
+      } else if ((e.key === 'n' || e.key === 'N') && this.state === 'PLAYING' && this.chamber.isPuzzleSolved()) {
+        this.chamber.nextPuzzle();
+        this.player.respawn();
       }
     });
   }
@@ -138,10 +141,17 @@ export class Game {
       ctx.font = '14px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(
-        `Chamber 01: Kiln Hearth | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}`,
+        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}`,
         canvas.width - 16,
         24
       );
+
+      if (this.chamber.isPuzzleSolved()) {
+        ctx.fillStyle = '#50fa96';
+        ctx.font = 'bold 20px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Puzzle Solved! Press N for Next Chamber', canvas.width / 2, 48);
+      }
     }
 
     if (CONFIG.debug.showFps) {
