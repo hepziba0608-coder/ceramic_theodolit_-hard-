@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { KilnMenu } from './menu.js';
 import { KilnChamber } from './environment.js';
+import { Player } from './player.js';
 
 export class Game {
   constructor(canvas) {
@@ -18,6 +19,7 @@ export class Game {
 
     this.menu = new KilnMenu(this.canvas, (action) => this.handleMenuAction(action));
     this.chamber = new KilnChamber(this.canvas);
+    this.player = new Player(80, 420, this.canvas);
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -78,6 +80,7 @@ export class Game {
       this.menu.update(deltaTime);
     } else if (this.state === 'PLAYING') {
       this.chamber.update(deltaTime);
+      this.player.update(deltaTime, this.chamber.platforms);
     }
   }
 
@@ -106,6 +109,7 @@ export class Game {
       ctx.fillText('Kiln Cooled Down — Thanks for Playing!', canvas.width / 2, canvas.height / 2);
     } else {
       this.chamber.render(ctx);
+      this.player.render(ctx);
 
       ctx.fillStyle = CONFIG.theme.clayText;
       ctx.font = '14px system-ui, sans-serif';
