@@ -29,6 +29,13 @@ export class KilnChamber {
       { x1: 680, y1: 310, x2: 730, y2: 380 },
     ];
 
+    // Glowing ceramic targets activated when laser beams reach them
+    this.targets = [
+      { x: 470, y: 120, radius: 16, activated: false },
+      { x: 700, y: 230, radius: 16, activated: false },
+      { x: 110, y: 220, radius: 16, activated: false },
+    ];
+
     this.sparks = Array.from({ length: 18 }, () => this.createSpark());
   }
 
@@ -51,6 +58,29 @@ export class KilnChamber {
         Object.assign(spark, this.createSpark());
       }
     }
+  }
+
+  checkLaserTargets(segments) {
+    for (const target of this.targets) {
+      target.activated = false;
+      for (const seg of segments) {
+        if (this.pointToSegmentDist(target.x, target.y, seg) <= target.radius) {
+          target.activated = true;
+          break;
+        }
+      }
+    }
+  }
+
+  pointToSegmentDist(px, py, seg) {
+    const dx = seg.endX - seg.startX;
+    const dy = seg.endY - seg.startY;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - seg.startX, py - seg.startY);
+    const t = Math.max(0, Math.min(1, ((px - seg.startX) * dx + (py - seg.startY) * dy) / lenSq));
+    const projX = seg.startX + t * dx;
+    const projY = seg.startY + t * dy;
+    return Math.hypot(px - projX, py - projY);
   }
 
   render(ctx) {
@@ -125,6 +155,33 @@ export class KilnChamber {
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2, s.y2);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Glowing ceramic targets
+    for (const t of this.targets) {
+      ctx.save();
+      const pulse = 0.85 + Math.sin(this.time * 6) * 0.15;
+
+      if (t.activated) {
+        ctx.fillStyle = `rgba(80, 250, 150, ${0.3 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius + 8 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = t.activated ? '#50fa96' : '#3b2018';
+      ctx.strokeStyle = t.activated ? '#eafff2' : theme.emberGlow;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = t.activated ? '#ffffff' : theme.emberCore;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
   }

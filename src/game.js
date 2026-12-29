@@ -92,6 +92,7 @@ export class Game {
         this.chamber.platforms,
         this.chamber.reflectiveSurfaces
       );
+      this.chamber.checkLaserTargets(this.laser.segments);
     }
   }
 
@@ -124,11 +125,13 @@ export class Game {
       this.player.render(ctx);
       this.theodolite.render(ctx);
 
+      const activeTargets = this.chamber.targets.filter((t) => t.activated).length;
+      const totalTargets = this.chamber.targets.length;
       ctx.fillStyle = CONFIG.theme.clayText;
       ctx.font = '14px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(
-        `Chamber 01: Kiln Hearth | Aim: ${this.theodolite.getAngleDegrees()}°`,
+        `Chamber 01: Kiln Hearth | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}`,
         canvas.width - 16,
         24
       );
