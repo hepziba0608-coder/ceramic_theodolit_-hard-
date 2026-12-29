@@ -86,7 +86,12 @@ export class Game {
       this.chamber.update(deltaTime);
       this.player.update(deltaTime, this.chamber.platforms);
       this.theodolite.update(deltaTime, this.player);
-      this.laser.update(deltaTime, this.theodolite, this.chamber.platforms);
+      this.laser.update(
+        deltaTime,
+        this.theodolite,
+        this.chamber.platforms,
+        this.chamber.reflectiveSurfaces
+      );
     }
   }
 

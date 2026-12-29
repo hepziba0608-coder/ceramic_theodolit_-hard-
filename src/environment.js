@@ -22,6 +22,13 @@ export class KilnChamber {
       { x: 595, width: 50 },
     ];
 
+    // Reflective glazed-ceramic mirror surfaces for redirecting laser beams
+    this.reflectiveSurfaces = [
+      { x1: 220, y1: 160, x2: 290, y2: 110 },
+      { x1: 580, y1: 130, x2: 650, y2: 190 },
+      { x1: 680, y1: 310, x2: 730, y2: 380 },
+    ];
+
     this.sparks = Array.from({ length: 18 }, () => this.createSpark());
   }
 
@@ -99,6 +106,26 @@ export class KilnChamber {
       // Top ceramic glaze highlight
       ctx.fillStyle = isGlazed ? 'rgba(255, 235, 200, 0.35)' : 'rgba(255, 200, 170, 0.18)';
       ctx.fillRect(p.x + 3, p.y + 2, p.width - 6, 4);
+    }
+
+    // Reflective ceramic mirror surfaces
+    for (const s of this.reflectiveSurfaces) {
+      ctx.save();
+      ctx.strokeStyle = '#7bdff2';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e0fbfc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 }
