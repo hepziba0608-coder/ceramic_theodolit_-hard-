@@ -4,6 +4,7 @@ import { KilnChamber } from './environment.js';
 import { Player } from './player.js';
 import { CeramicTheodolite } from './theodolite.js';
 import { LaserBeam } from './laser.js';
+import { DriftingFog } from './fog.js';
 
 export class Game {
   constructor(canvas) {
@@ -24,6 +25,7 @@ export class Game {
     this.player = new Player(80, 420, this.canvas);
     this.theodolite = new CeramicTheodolite(this.canvas);
     this.laser = new LaserBeam(this.canvas);
+    this.fog = new DriftingFog(this.canvas);
     this.loop = this.loop.bind(this);
 
     window.addEventListener('keydown', (e) => {
@@ -96,6 +98,7 @@ export class Game {
       if (this.chamber.checkPlayerHazards(this.player)) {
         this.player.respawn();
       }
+      this.fog.update(deltaTime);
     }
   }
 
@@ -127,6 +130,7 @@ export class Game {
       this.laser.render(ctx);
       this.player.render(ctx);
       this.theodolite.render(ctx);
+      this.fog.render(ctx, this.player);
 
       const activeTargets = this.chamber.targets.filter((t) => t.activated).length;
       const totalTargets = this.chamber.targets.length;
