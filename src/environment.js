@@ -169,8 +169,18 @@ export class KilnChamber {
       ctx.stroke();
 
       // Top ceramic glaze highlight
-      ctx.fillStyle = isGlazed ? 'rgba(255, 235, 200, 0.35)' : 'rgba(255, 200, 170, 0.18)';
+      ctx.fillStyle = isGlazed ? 'rgba(255, 235, 200, 0.4)' : 'rgba(255, 200, 170, 0.2)';
       ctx.fillRect(p.x + 3, p.y + 2, p.width - 6, 4);
+
+      // Ceramic tile seam lines
+      ctx.strokeStyle = 'rgba(40, 16, 10, 0.35)';
+      ctx.lineWidth = 1;
+      for (let sx = p.x + 32; sx < p.x + p.width - 8; sx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(sx, p.y + 2);
+        ctx.lineTo(sx, p.y + p.height - 2);
+        ctx.stroke();
+      }
     }
 
     // Reflective ceramic mirror surfaces

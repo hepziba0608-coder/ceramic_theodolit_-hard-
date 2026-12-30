@@ -9,6 +9,7 @@ import { AudioManager } from './audio.js';
 import { GameHUD } from './hud.js';
 import { CompletionScreen } from './completion.js';
 import { GameOverScreen } from './gameover.js';
+import { VisualEffects } from './effects.js';
 
 export class Game {
   constructor(canvas) {
@@ -34,6 +35,7 @@ export class Game {
     this.hud = new GameHUD(this.canvas);
     this.completion = new CompletionScreen(this.canvas, (action) => this.handleCompletionAction(action));
     this.gameOver = new GameOverScreen(this.canvas, (action) => this.handleGameOverAction(action));
+    this.effects = new VisualEffects();
     this.paused = false;
     this.prevActiveTargets = 0;
     this.wasSolved = false;
@@ -151,6 +153,8 @@ export class Game {
       const activeCount = this.chamber.targets.filter((t) => t.activated).length;
       if (activeCount > this.prevActiveTargets) {
         this.audio.playTargetActivate();
+        const lit = this.chamber.targets.find((t) => t.activated);
+        if (lit) this.effects.spawnBurst(lit.x, lit.y, '#50fa96', 18);
       }
       this.prevActiveTargets = activeCount;
 
@@ -173,6 +177,7 @@ export class Game {
         this.state = 'GAME_OVER';
       }
       this.fog.update(deltaTime);
+      this.effects.update(deltaTime);
     } else if (this.state === 'LEVEL_COMPLETE') {
       this.completion.update(deltaTime);
     }
@@ -203,9 +208,11 @@ export class Game {
       ctx.fillText('Kiln Cooled Down — Thanks for Playing!', canvas.width / 2, canvas.height / 2);
     } else {
       this.chamber.render(ctx);
+      this.effects.renderLighting(ctx, this.player, this.laser);
       this.laser.render(ctx);
       this.player.render(ctx);
       this.theodolite.render(ctx);
+      this.effects.renderParticles(ctx);
       this.fog.render(ctx, this.player);
 
       const activeTargets = this.chamber.targets.filter((t) => t.activated).length;
