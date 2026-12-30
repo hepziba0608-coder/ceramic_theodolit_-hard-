@@ -7,6 +7,7 @@ import { LaserBeam } from './laser.js';
 import { DriftingFog } from './fog.js';
 import { AudioManager } from './audio.js';
 import { GameHUD } from './hud.js';
+import { CompletionScreen } from './completion.js';
 
 export class Game {
   constructor(canvas) {
@@ -30,6 +31,7 @@ export class Game {
     this.fog = new DriftingFog(this.canvas);
     this.audio = new AudioManager();
     this.hud = new GameHUD(this.canvas);
+    this.completion = new CompletionScreen(this.canvas, (action) => this.handleCompletionAction(action));
     this.paused = false;
     this.prevActiveTargets = 0;
     this.wasSolved = false;
@@ -49,6 +51,19 @@ export class Game {
         this.player.respawn();
       }
     });
+  }
+
+  handleCompletionAction(action) {
+    if (this.state !== 'LEVEL_COMPLETE') return;
+    if (action === 'replay') {
+      this.chamber.loadPuzzle(this.chamber.puzzleIndex);
+    } else if (action === 'continue') {
+      this.chamber.nextPuzzle();
+    }
+    this.player.respawn();
+    this.prevActiveTargets = 0;
+    this.wasSolved = false;
+    this.state = 'PLAYING';
   }
 
   handleMenuAction(action) {
@@ -122,6 +137,8 @@ export class Game {
       const solved = this.chamber.isPuzzleSolved();
       if (solved && !this.wasSolved) {
         this.audio.playLevelComplete();
+        this.completion.reset();
+        this.state = 'LEVEL_COMPLETE';
       }
       this.wasSolved = solved;
 
@@ -135,6 +152,8 @@ export class Game {
         this.player.respawn();
       }
       this.fog.update(deltaTime);
+    } else if (this.state === 'LEVEL_COMPLETE') {
+      this.completion.update(deltaTime);
     }
   }
 
@@ -180,16 +199,8 @@ export class Game {
         paused: this.paused,
       });
 
-      if (this.chamber.isPuzzleSolved() && !this.paused) {
-        const isFinal = this.chamber.puzzleIndex === 2;
-        ctx.fillStyle = '#50fa96';
-        ctx.font = 'bold 20px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          isFinal ? 'All 3 Kiln Levels Complete! Press N to Replay' : 'Level Complete! Press N for Next Level',
-          canvas.width / 2,
-          72
-        );
+      if (this.state === 'LEVEL_COMPLETE') {
+        this.completion.render(ctx, this.chamber);
       }
     }
 
