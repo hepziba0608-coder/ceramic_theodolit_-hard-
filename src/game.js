@@ -8,6 +8,7 @@ import { DriftingFog } from './fog.js';
 import { AudioManager } from './audio.js';
 import { GameHUD } from './hud.js';
 import { CompletionScreen } from './completion.js';
+import { GameOverScreen } from './gameover.js';
 
 export class Game {
   constructor(canvas) {
@@ -32,6 +33,7 @@ export class Game {
     this.audio = new AudioManager();
     this.hud = new GameHUD(this.canvas);
     this.completion = new CompletionScreen(this.canvas, (action) => this.handleCompletionAction(action));
+    this.gameOver = new GameOverScreen(this.canvas, (action) => this.handleGameOverAction(action));
     this.paused = false;
     this.prevActiveTargets = 0;
     this.wasSolved = false;
@@ -51,6 +53,24 @@ export class Game {
         this.player.respawn();
       }
     });
+  }
+
+  handleGameOverAction(action) {
+    if (this.state !== 'GAME_OVER') return;
+    if (action === 'retry') {
+      this.chamber.loadPuzzle(this.chamber.puzzleIndex);
+      this.player.respawn();
+      this.prevActiveTargets = 0;
+      this.wasSolved = false;
+      this.state = 'PLAYING';
+    } else if (action === 'menu') {
+      this.chamber.loadPuzzle(0);
+      this.player.respawn();
+      this.prevActiveTargets = 0;
+      this.wasSolved = false;
+      this.menu = new KilnMenu(this.canvas, (menuAction) => this.handleMenuAction(menuAction));
+      this.state = 'MENU';
+    }
   }
 
   handleCompletionAction(action) {
@@ -144,12 +164,13 @@ export class Game {
 
       if (this.chamber.checkPlayerHazards(this.player)) {
         this.audio.playHazard();
-        this.player.respawn();
+        this.gameOver.setReason('Consumed by Kiln Embers!');
+        this.state = 'GAME_OVER';
       }
       if (this.chamber.isTimeUp()) {
         this.audio.playHazard();
-        this.chamber.loadPuzzle(this.chamber.puzzleIndex);
-        this.player.respawn();
+        this.gameOver.setReason('Time Expired!');
+        this.state = 'GAME_OVER';
       }
       this.fog.update(deltaTime);
     } else if (this.state === 'LEVEL_COMPLETE') {
@@ -201,6 +222,8 @@ export class Game {
 
       if (this.state === 'LEVEL_COMPLETE') {
         this.completion.render(ctx, this.chamber);
+      } else if (this.state === 'GAME_OVER') {
+        this.gameOver.render(ctx);
       }
     }
 
