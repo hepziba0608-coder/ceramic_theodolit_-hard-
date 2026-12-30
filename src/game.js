@@ -6,6 +6,7 @@ import { CeramicTheodolite } from './theodolite.js';
 import { LaserBeam } from './laser.js';
 import { DriftingFog } from './fog.js';
 import { AudioManager } from './audio.js';
+import { GameHUD } from './hud.js';
 
 export class Game {
   constructor(canvas) {
@@ -28,6 +29,8 @@ export class Game {
     this.laser = new LaserBeam(this.canvas);
     this.fog = new DriftingFog(this.canvas);
     this.audio = new AudioManager();
+    this.hud = new GameHUD(this.canvas);
+    this.paused = false;
     this.prevActiveTargets = 0;
     this.wasSolved = false;
     this.loop = this.loop.bind(this);
@@ -35,7 +38,13 @@ export class Game {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.state === 'SETTINGS') {
         this.state = 'MENU';
-      } else if ((e.key === 'n' || e.key === 'N') && this.state === 'PLAYING' && this.chamber.isPuzzleSolved()) {
+      } else if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && this.state === 'PLAYING') {
+        this.paused = !this.paused;
+      } else if ((e.key === 'r' || e.key === 'R') && this.state === 'PLAYING' && this.paused) {
+        this.chamber.loadPuzzle(this.chamber.puzzleIndex);
+        this.player.respawn();
+        this.paused = false;
+      } else if ((e.key === 'n' || e.key === 'N') && this.state === 'PLAYING' && !this.paused && this.chamber.isPuzzleSolved()) {
         this.chamber.nextPuzzle();
         this.player.respawn();
       }
@@ -92,7 +101,7 @@ export class Game {
   update(deltaTime) {
     if (this.state === 'MENU') {
       this.menu.update(deltaTime);
-    } else if (this.state === 'PLAYING') {
+    } else if (this.state === 'PLAYING' && !this.paused) {
       const allPlatforms = this.chamber.getAllPlatforms();
       this.chamber.update(deltaTime);
       this.player.update(deltaTime, allPlatforms);
@@ -161,23 +170,17 @@ export class Game {
 
       const activeTargets = this.chamber.targets.filter((t) => t.activated).length;
       const totalTargets = this.chamber.targets.length;
-      const timerText =
-        this.chamber.timeRemaining !== null
-          ? ` | Time: ${Math.ceil(this.chamber.timeRemaining)}s`
-          : '';
-      ctx.fillStyle =
-        this.chamber.timeRemaining !== null && this.chamber.timeRemaining <= 10
-          ? '#ff6b6b'
-          : CONFIG.theme.clayText;
-      ctx.font = '14px system-ui, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(
-        `${this.chamber.name} | Aim: ${this.theodolite.getAngleDegrees()}° | Targets: ${activeTargets}/${totalTargets}${timerText} | Audio: ${this.audio.muted ? 'OFF' : 'ON'} (M)`,
-        canvas.width - 16,
-        24
-      );
 
-      if (this.chamber.isPuzzleSolved()) {
+      this.hud.render(ctx, {
+        chamber: this.chamber,
+        aimDegrees: this.theodolite.getAngleDegrees(),
+        activeTargets,
+        totalTargets,
+        audioMuted: this.audio.muted,
+        paused: this.paused,
+      });
+
+      if (this.chamber.isPuzzleSolved() && !this.paused) {
         const isFinal = this.chamber.puzzleIndex === 2;
         ctx.fillStyle = '#50fa96';
         ctx.font = 'bold 20px Georgia, serif';
@@ -185,7 +188,7 @@ export class Game {
         ctx.fillText(
           isFinal ? 'All 3 Kiln Levels Complete! Press N to Replay' : 'Level Complete! Press N for Next Level',
           canvas.width / 2,
-          48
+          72
         );
       }
     }
